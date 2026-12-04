@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+models/03_tfidf_features.pkl
