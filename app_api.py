@@ -74,6 +74,7 @@ def predict():
     data = request.get_json(silent=True) or {}
     teks_asli = str(data.get("text", "")).strip()
 
+    
     if not teks_asli:
         return jsonify({"error": "Teks curhatan tidak boleh kosong."}), 400
 
@@ -120,6 +121,14 @@ def predict():
 
     kontribusi.sort(key=lambda item: abs(item["skor"]), reverse=True)
 
+    # Jika probabilitas seimbang (50% vs 50%) atau tidak ada kata yang dikenali kosakata
+    if abs(prob_pos - prob_neg) < 1.0:
+        prob_pos = 50.0
+        prob_neg = 50.0
+        confidence = 50.0
+        label = -1
+        sentiment_label = "Netral"
+    
     return jsonify({
         "model_used": nama_model,
         "sentiment": sentimen,
