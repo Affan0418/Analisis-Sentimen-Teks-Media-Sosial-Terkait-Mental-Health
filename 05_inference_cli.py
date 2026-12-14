@@ -1,16 +1,27 @@
 import pickle
 from importlib import import_module
+from pathlib import Path
 import numpy as np
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "champion_model.pkl"
 
 bersihkan_teks = import_module("02_text_preprocessing").bersihkan_teks
 TfidfScratch = import_module("03_feature_extraction").TfidfScratch
 mod_bench = import_module("04_model_benchmarking")
-LinearSVMScratch = mod_bench.LinearSVMScratch
-LogisticRegressionScratch = mod_bench.LogisticRegressionScratch
-ComplementNBScratch = mod_bench.ComplementNBScratch
 
-with open("models/champion_model.pkl", mode="rb") as f:
-    bundle = pickle.load(f)
+
+class ModelUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        if name == "TfidfScratch":
+            return TfidfScratch
+        if hasattr(mod_bench, name):
+            return getattr(mod_bench, name)
+        return super().find_class(module, name)
+
+
+with open(MODEL_PATH, mode="rb") as f:
+    bundle = ModelUnpickler(f).load()
 
 tfidf = bundle["tfidf"]
 model = bundle["model"]
@@ -25,24 +36,44 @@ if hasattr(model, "b"):
 print("-" * 55)
 
 while True:
-    kalimat = input("\nKetik kalimat curhatan (atau 'exit' untuk keluar): ")
+    kalimat = input("\nKetik kalimat curhatan (atau 'exit' untuk keluar): ").strip()
     if kalimat.lower() == "exit":
         break
+    if not kalimat:
+        print("Input tidak boleh kosong.")
+        continue
 
     teks_bersih = bersihkan_teks(kalimat)
     vektor = tfidf.transform([teks_bersih])
-    hasil_kelas = int(model.predict(vektor)[0])
-    probabilitas = model.predict_proba(vektor)[0]
-
-    # Keterangan: Bongkar skor bobot masing-masing kata yang dikenali model
     indeks_aktif = np.where(vektor[0] > 0)[0]
+
+    print(f"Teks Bersih      : {teks_bersih or '(kosong setelah filtering)'}")
+
+    if len(indeks_aktif) == 0:
+        print("Kontribusi Kata  : Kata tidak ada di kamus model (OOV)")
+        print("Hasil Tebakan    : Netral / Tidak Terdeteksi")
+        print("Persentase       : Negatif = 50.00% | Positif = 50.00%")
+        continue
+
+    probabilitas = model.predict_proba(vektor)[0]
+    prob_neg = round(float(probabilitas[0]) * 100, 2)
+    prob_pos = round(float(probabilitas[1]) * 100, 2)
+
+    if abs(prob_pos - prob_neg) < 1.0:
+        sentimen = "Netral"
+        prob_neg, prob_pos = 50.0, 50.0
+    else:
+        hasil_kelas = 1 if probabilitas[1] >= 0.5 else 0
+        sentimen = label_map[hasil_kelas]
+
+    bobot_model = model.w if hasattr(model, "w") else (model.weights[0] - model.weights[1])
     detail_kata = []
     for i in indeks_aktif:
-        kata = idx_ke_kata[i]
-        bobot = model.w[i] if hasattr(model, "w") else (model.weights[0][i] - model.weights[1][i])
-        detail_kata.append(f"{kata} ({bobot:+.3f})")
+        skor = float(vektor[0][i] * bobot_model[i])
+        detail_kata.append((abs(skor), f"{idx_ke_kata[i]} ({skor:+.4f})"))
 
-    print(f"Teks Bersih      : {teks_bersih}")
-    print(f"Bobot Kata (w)   : {', '.join(detail_kata) if detail_kata else 'Kata tidak ada di kamus!'}")
-    print(f"Hasil Tebakan    : {label_map[hasil_kelas]}")
-    print(f"Persentase       : Negatif = {probabilitas[0]*100:.2f}% | Positif = {probabilitas[1]*100:.2f}%")
+    detail_kata.sort(key=lambda x: x[0], reverse=True)
+
+    print(f"Kontribusi Kata  : {', '.join([item[1] for item in detail_kata])}")
+    print(f"Hasil Tebakan    : {sentimen}")
+    print(f"Persentase       : Negatif = {prob_neg:.2f}% | Positif = {prob_pos:.2f}%")

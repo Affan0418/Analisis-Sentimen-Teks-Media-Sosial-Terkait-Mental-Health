@@ -89,20 +89,25 @@ def bersihkan_teks(teks):
 
     token_sementara = []
     for kata in teks.split():
+        # Normalisasi huruf berulang >= 3 kali (misal: sedihhh -> sedih, tetap jaga 'stress')
+        kata = re.sub(r'(.)\1{2,}', r'\1', kata)
         kata_baku = KAMUS_SLANG.get(kata, kata)
         if kata_baku not in STOPWORDS and len(kata_baku) > 1:
             token_sementara.append(kata_baku)
 
-    # Keterangan: Menggabungkan kata negasi dengan kata setelahnya (tidak + senang -> tidak_senang)
     kata_bersih = []
     sisa_cakupan_negasi = 0
     negasi_aktif = ""
 
     for kata in token_sementara:
         if kata in KATA_PEMUTUS:
+            if sisa_cakupan_negasi == 2:
+                kata_bersih.append(negasi_aktif)
             sisa_cakupan_negasi = 0
             kata_bersih.append(kata)
         elif kata in KATA_NEGASI:
+            if sisa_cakupan_negasi == 2:
+                kata_bersih.append(negasi_aktif)
             negasi_aktif = kata
             sisa_cakupan_negasi = 2
         elif sisa_cakupan_negasi > 0:
@@ -110,6 +115,10 @@ def bersihkan_teks(teks):
             sisa_cakupan_negasi -= 1
         else:
             kata_bersih.append(kata)
+
+    # Jika kalimat berakhir tepat pada kata negasi (misal: "hidup saya sulit")
+    if sisa_cakupan_negasi == 2:
+        kata_bersih.append(negasi_aktif)
 
     return " ".join(kata_bersih)
 
