@@ -1,49 +1,50 @@
-=====================================================================================
-LAPORAN BENCHMARK & ANALISIS MODEL TERBAIK (ORIGINAL CODE)
-=====================================================================================
+===============================================================================================
+LAPORAN BENCHMARK & 5-FOLD STRATIFIED CROSS-VALIDATION (ORIGINAL CODE)
+===============================================================================================
 
->>> Menguji Algoritma: Linear SVM
-  - Params: {'C': 5.0, 'lr': 0.1, 'epochs': 500} | Akurasi: 86.40% | F1-Score: 86.37% (55.49s)
-  - Params: {'C': 10.0, 'lr': 0.1, 'epochs': 500} | Akurasi: 85.71% | F1-Score: 85.68% (47.86s)
-  - Params: {'C': 25.0, 'lr': 0.1, 'epochs': 500} | Akurasi: 83.48% | F1-Score: 83.41% (36.58s)
-  - Params: {'C': 50.0, 'lr': 0.08, 'epochs': 600} | Akurasi: 82.44% | F1-Score: 82.38% (35.70s)
+>>> Menguji Algoritma (5-Fold CV pada Data Latih): Linear SVM
+  - Params: {'C': 5.0, 'lr': 0.1, 'epochs': 500} | CV Akurasi: 86.43% | CV F1-Score: 86.40% (±1.33%) [494.16s]
+  - Params: {'C': 10.0, 'lr': 0.1, 'epochs': 500} | CV Akurasi: 85.54% | CV F1-Score: 85.49% (±1.00%) [421.97s]
+  - Params: {'C': 25.0, 'lr': 0.1, 'epochs': 500} | CV Akurasi: 84.30% | CV F1-Score: 84.24% (±1.04%) [347.83s]
+  - Params: {'C': 50.0, 'lr': 0.08, 'epochs': 600} | CV Akurasi: 82.72% | CV F1-Score: 82.66% (±0.81%) [363.21s]
 
->>> Menguji Algoritma: Logistic Regression
-  - Params: {'C': 5.0, 'lr': 0.2, 'epochs': 500} | Akurasi: 87.61% | F1-Score: 87.59% (48.55s)
-  - Params: {'C': 10.0, 'lr': 0.2, 'epochs': 500} | Akurasi: 87.78% | F1-Score: 87.76% (42.07s)
-  - Params: {'C': 25.0, 'lr': 0.15, 'epochs': 500} | Akurasi: 85.37% | F1-Score: 85.33% (31.06s)
-  - Params: {'C': 50.0, 'lr': 0.15, 'epochs': 600} | Akurasi: 83.99% | F1-Score: 83.94% (37.21s)
+>>> Menguji Algoritma (5-Fold CV pada Data Latih): Logistic Regression
+  - Params: {'C': 5.0, 'lr': 0.2, 'epochs': 500} | CV Akurasi: 87.07% | CV F1-Score: 87.05% (±0.49%) [461.69s]
+  - Params: {'C': 10.0, 'lr': 0.2, 'epochs': 500} | CV Akurasi: 86.77% | CV F1-Score: 86.75% (±0.79%) [458.64s]
+  - Params: {'C': 25.0, 'lr': 0.15, 'epochs': 500} | CV Akurasi: 85.11% | CV F1-Score: 85.07% (±0.81%) [462.87s]
+  - Params: {'C': 50.0, 'lr': 0.15, 'epochs': 600} | CV Akurasi: 84.39% | CV F1-Score: 84.32% (±0.91%) [421.12s]
 
->>> Menguji Algoritma: Complement Naive Bayes
-  - Params: {'alpha': 0.05} | Akurasi: 82.10% | F1-Score: 81.95% (0.33s)
-  - Params: {'alpha': 0.1} | Akurasi: 82.44% | F1-Score: 82.26% (0.36s)
-  - Params: {'alpha': 0.5} | Akurasi: 81.93% | F1-Score: 81.61% (0.35s)
-  - Params: {'alpha': 1.0} | Akurasi: 82.44% | F1-Score: 82.13% (0.35s)
-  - Params: {'alpha': 2.0} | Akurasi: 82.62% | F1-Score: 82.28% (0.34s)
+>>> Menguji Algoritma (5-Fold CV pada Data Latih): Complement Naive Bayes
+  - Params: {'alpha': 0.05} | CV Akurasi: 83.02% | CV F1-Score: 83.01% (±1.03%) [8.43s]
+  - Params: {'alpha': 0.1} | CV Akurasi: 84.00% | CV F1-Score: 84.00% (±1.06%) [6.66s]
+  - Params: {'alpha': 0.5} | CV Akurasi: 85.45% | CV F1-Score: 85.38% (±1.35%) [10.19s]
+  - Params: {'alpha': 1.0} | CV Akurasi: 85.75% | CV F1-Score: 85.64% (±1.46%) [11.95s]
+  - Params: {'alpha': 2.0} | CV Akurasi: 85.71% | CV F1-Score: 85.57% (±0.98%) [6.76s]
 
-=====================================================================================
-ALGORITMA                | BEST PARAMETER                   | AKURASI  | F1-SCORE
--------------------------------------------------------------------------------------
-Linear SVM               | {'C': 5.0, 'lr': 0.1, 'epochs': 500} |  86.40% |  86.37%
-Logistic Regression      | {'C': 10.0, 'lr': 0.2, 'epochs': 500} |  87.78% |  87.76%
-Complement Naive Bayes   | {'alpha': 2.0}                   |  82.62% |  82.28%
+===============================================================================================
+ALGORITMA               | BEST PARAMETER                  | CV F1 (MEAN±STD)  | TEST ACC | TEST F1
+-----------------------------------------------------------------------------------------------
+Linear SVM              | {'C': 5.0, 'lr': 0.1, 'epochs': 500} | 86.40% (±1.33)    |  86.75% |  86.72%
+Logistic Regression     | {'C': 5.0, 'lr': 0.2, 'epochs': 500} | 87.05% (±0.49)    |  87.61% |  87.59%
+Complement Naive Bayes  | {'alpha': 1.0}                  | 85.64% (±1.46)    |  82.10% |  81.78%
 
-=====================================================================================
-CHAMPION MODEL        : Logistic Regression
-BEST PARAMETER        : {'C': 10.0, 'lr': 0.2, 'epochs': 500}
-ACCURACY              : 87.78%
-PRECISION (MACRO)     : 87.76%
-RECALL (MACRO)        : 87.75%
-F1-SCORE (MACRO)      : 87.76%
--------------------------------------------------------------------------------------
-CONFUSION MATRIX PADA DATA UJI:
-  - True Positif  (Asli Positif, Tebak Positif) : 268 data
-  - True Negatif  (Asli Negatif, Tebak Negatif) : 242 data
-  - False Positif (Asli Negatif, Tebak Positif) : 36 data
-  - False Negatif (Asli Positif, Tebak Negatif) : 35 data
--------------------------------------------------------------------------------------
+===============================================================================================
+CHAMPION MODEL          : Logistic Regression (Dipilih via 5-Fold CV)
+BEST PARAMETER          : {'C': 5.0, 'lr': 0.2, 'epochs': 500}
+CV F1-SCORE (5-FOLD)    : 87.05% (±0.49%)
+TEST ACCURACY (UNSEEN)  : 87.61%
+TEST PRECISION (MACRO)  : 87.58%
+TEST RECALL (MACRO)     : 87.61%
+TEST F1-SCORE (MACRO)   : 87.59%
+-----------------------------------------------------------------------------------------------
+CONFUSION MATRIX PADA DATA UJI MURNI (20% HELD-OUT TEST SET):
+  - True Positif  (Asli Positif, Tebak Positif) : 265 data
+  - True Negatif  (Asli Negatif, Tebak Negatif) : 244 data
+  - False Positif (Asli Negatif, Tebak Positif) : 34 data
+  - False Negatif (Asli Positif, Tebak Negatif) : 38 data
+-----------------------------------------------------------------------------------------------
 10 KATA/FRASA PALING BERPENGARUH KE SENTIMEN POSITIF:
-  kesehatan (+5.88), kesehatan mental (+5.86), mental (+5.72), baik (+5.46), demi (+5.09), demi kesehatan (+5.06), penting (+4.28), sehat (+3.86), bahagia (+3.79), menjaga (+3.62)
+  kesehatan (+6.12), kesehatan mental (+6.08), mental (+5.94), baik (+5.17), demi (+5.01), demi kesehatan (+4.94), penting (+3.82), menjaga (+3.13), bahagia (+3.09), sehat (+3.07)
 10 KATA/FRASA PALING BERPENGARUH KE SENTIMEN NEGATIF:
-  depresi (-5.94), anxiety (-5.90), burnout (-5.85), lelah (-4.55), stress (-3.89), sampe (-3.01), kambuh (-2.94), tidak_depresi (-2.70), gila (-2.70), parah (-2.69)
-=====================================================================================
+  depresi (-6.10), anxiety (-6.07), burnout (-6.03), lelah (-4.08), stress (-3.30), sampe (-2.47), kambuh (-2.26), gila (-2.21), parah (-2.10), tidak_depresi (-1.99)
+===============================================================================================
